@@ -318,6 +318,13 @@ namespace BlippoAccess
             _controlTitleExpiresAt = Time.realtimeSinceStartup + PendingWindowSeconds;
         }
 
+        // Refresh the spoken value after an owned preference changes; do not select or click a row.
+        internal static void AnnounceFocusedControlRow(MenuButton row)
+        {
+            var page = VisibleControlPage();
+            if (row != null && page != null && FocusedRow(page) == row) AnnounceControlRow(row, page);
+        }
+
         private static void AnnounceControlRow(MenuButton row, Submenu page)
         {
             if (page == null || page != VisibleControlPage() || !IsUsableRow(row, page)) return;

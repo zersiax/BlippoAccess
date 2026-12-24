@@ -70,6 +70,7 @@ namespace BlippoAccess
         private static bool TryStaticOwner(out ProgrammeOwner owner)
         {
             owner = default;
+            if (!ModPreferences.StaticFeedbackEnabled) return false;
             var manager = VisibleBroadcast();
             if (manager == null) return false;
             var display = manager.broadcastDisplay;

@@ -79,6 +79,7 @@ namespace BlippoAccess
             _culture = CultureInfo.GetCultureInfo(culture);
             // Discard review text from the old locale without touching spoken history.
             ScreenReader.SetReadableText(null);
+            ModPreferencesMenu.RefreshLabels();
         }
 
         /// <summary>
@@ -130,6 +131,28 @@ namespace BlippoAccess
             // ===== GENERAL =====
             _english["mod_loaded"] = "BlippoAccess loaded. F1 for help.";
             _english["help_keys"] = "F1 Help. F2 Current screen. F5 Repeat. F3 and F4 History back and forward. F6 Elapsed time on broadcast, or read credits section. Control Up and Down for line by line. F11 Hook diagnostics. F12 Debug mode.";
+
+            _english["help_context"] = "{0} {1}";
+            _english["help_control_menu"] = "Control Up and Down reread the selected option and its value, or the notes on the current page. Reviewing does not change settings.";
+            _english["help_inbox"] = "F2 reads your inbox totals. Control Up and Down reread the selected message's subject and unread flag without opening it.";
+            _english["help_message"] = "Use Control Up and Down to review the subject and body of an open message.";
+            _english["help_tuner"] = "Control Up and Down review the tuner status and the selected slider's value and lock feedback.";
+            _english["help_credits"] = "Control Up and Down review the current credits line by line. F6 reads the whole current section.";
+            _english["help_guide"] = "Use Up and Down to browse programmes. Control Up and Down review the selected listing and any timing notice.";
+            _english["help_broadcast"] = "Control Up and Down review the current programme. F2 checks reception. F6 reads elapsed time when available.";
+            _english["help_broadcast_next"] = "Press {0} for the next channel.";
+            _english["help_broadcast_previous"] = "Press {0} for the previous channel.";
+            _english["help_broadcast_guide"] = "Press {0} to open the Program Guide.";
+            _english["help_femtofax"] = "Control Up and Down review the subject, author, rating and body of the open Femtofax message.";
+            _english["help_signal_loss"] = "Control Up and Down review the warning and available choices without selecting them.";
+
+            _english["pref_title"] = "BlippoAccess Settings";
+            _english["pref_static_feedback"] = "Static control feedback";
+            _english["pref_context_help"] = "Extra F1 screen help";
+            _english["pref_back"] = "Back";
+            _english["pref_on"] = "On";
+            _english["pref_off"] = "Off";
+            _english["pref_help"] = "Use Up and Down to choose a setting, Enter to switch it on or off, and Backspace to return to Settings.";
             _english["current_screen"] = "Current screen: {0}";
             _english["current_screen_detail"] = "{0}. {1}";
             _english["progress_developer_menu"] = "Debug menu: {0}";

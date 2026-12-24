@@ -38,6 +38,7 @@ namespace BlippoAccess
         {
             ScreenReader.Initialize();
             Loc.Initialize();
+            ModPreferences.Initialize();
             ModPatcher.ApplyAll(HarmonyInstance);
             HookLedger.ResolveReflectionTargets();
             int failedChecks = HookLedger.Report("load", out _);
@@ -95,6 +96,7 @@ namespace BlippoAccess
             _readScreenFrame = null;
             DeveloperReadouts.Reset();
             ReviewInput.Reset();
+            ModPreferencesMenu.ResetFocus();
             MenuValueReader.Reset();
             PointerHandler.Reset();
             ScreenHandler.Reset();
@@ -241,10 +243,25 @@ namespace BlippoAccess
 
         #region Help
 
+        private static SystemScreen.Type CurrentScreen() => SignalLoss.up ? SystemScreen.Type.SIGNAL_LOSS
+            : CreditsHandler.IsActive ? SystemScreen.Type.CREDITS : GameManager.currentSystemScreen;
+
         private void AnnounceHelp()
         {
             string help = Loc.Get("help_keys");
-            ScreenReader.Say(help);
+            string context = ModPreferences.ContextHelpEnabled ? CurrentScreen() switch
+            {
+                SystemScreen.Type.CONTROL_MENU => ModPreferencesMenu.IsOpen ? Loc.Get("pref_help") : Loc.Get("help_control_menu"),
+                SystemScreen.Type.MESSAGES => MessageHandler.IsInboxListOpen() ? Loc.Get("help_inbox") : Loc.Get("help_message"),
+                SystemScreen.Type.TUNER_CALIBRATION => Loc.Get("help_tuner"),
+                SystemScreen.Type.CREDITS => Loc.Get("help_credits"),
+                SystemScreen.Type.PROGRAM_GUIDE => Loc.Get("help_guide"),
+                SystemScreen.Type.BROADCAST_DISPLAY => BroadcastHandler.ReadHelp(),
+                SystemScreen.Type.FEMTOFAX => Loc.Get("help_femtofax"),
+                SystemScreen.Type.SIGNAL_LOSS => Loc.Get("help_signal_loss"),
+                _ => null
+            } : null;
+            ScreenReader.SayRequested(context == null ? help : Loc.Get("help_context", context, help));
         }
 
         private void AnnounceCurrentScreen()

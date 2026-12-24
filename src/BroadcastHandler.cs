@@ -1,4 +1,8 @@
 using System;
+using System.Collections.Generic;
+using NobleRobot;
+using Rewired;
+using UnityEngine;
 
 namespace BlippoAccess
 {
@@ -7,6 +11,49 @@ namespace BlippoAccess
     /// </summary>
     public static class BroadcastHandler
     {
+        internal static string ReadHelp()
+        {
+            string help = Loc.Get("help_broadcast");
+            var manager = GameManager.instance;
+            var display = manager != null ? manager.broadcastDisplay : null;
+            if (display == null || !display.screenEnabled || !display.isActiveAndEnabled || !NobleInput.keyboardEnabled)
+                return help;
+
+            var controllers = NobleInput.player?.controllers;
+            if (controllers?.maps == null || !controllers.hasKeyboard) return help;
+
+            // BroadcastDisplay.Update uses the two poles of Channel Navigation and uses Back for the guide.
+            // Ask the active keyboard maps; do not assume the stock layout or load/change any map.
+            var mapped = new List<ActionElementMap>();
+            controllers.maps.GetElementMapsWithAction(ControllerType.Keyboard, global::Action.CHANNEL_NAVIGATION,
+                skipDisabledMaps: true, results: mapped);
+            string next = ReadKey(mapped, Pole.Positive);
+            string previous = ReadKey(mapped, Pole.Negative);
+            mapped.Clear();
+            controllers.maps.GetElementMapsWithAction(ControllerType.Keyboard, global::Action.BACK,
+                skipDisabledMaps: true, results: mapped);
+            string guide = ReadKey(mapped, Pole.Positive);
+
+            var lines = new List<string>(4);
+            if (next != null) lines.Add(Loc.Get("help_broadcast_next", next));
+            if (previous != null) lines.Add(Loc.Get("help_broadcast_previous", previous));
+            if (guide != null) lines.Add(Loc.Get("help_broadcast_guide", guide));
+            lines.Add(help);
+            return string.Join(" ", lines);
+        }
+
+        private static string ReadKey(List<ActionElementMap> mapped, Pole direction)
+        {
+            foreach (var binding in mapped)
+            {
+                if (binding == null || !binding.enabled || binding.elementType != ControllerElementType.Button
+                    || binding.axisContribution != direction || binding.keyCode == KeyCode.None) continue;
+                string key = UiText.Clean(binding.elementIdentifierName);
+                if (key.Length != 0) return key;
+            }
+            return null;
+        }
+
         /// <summary>
         /// Announces the elapsed time within the current time slot as seconds and percentage.
         /// Only works when on the broadcast screen.
